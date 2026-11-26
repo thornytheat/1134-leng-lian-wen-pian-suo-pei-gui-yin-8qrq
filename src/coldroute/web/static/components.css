@@ -39,6 +39,16 @@ td {min-width:55px;max-width:251px;overflow-wrap:anywhere;}
 .record-details {display:grid;grid-template-columns:minmax(93px,auto) minmax(0,1fr);gap:11px;margin:0;}
 .record-details dt {color:var(--muted);}
 .chart {padding:9px 0;overflow:hidden;}
+.reserve {margin-bottom:13px;}
+.reserve h3 {font-size:1rem;margin:0 0 8px;color:var(--muted);}
+.reserve-check {display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 12px;padding:0;list-style:none;font-size:.885rem;}
+.reserve-check li {display:flex;gap:6px;align-items:baseline;}
+.reserve-check span {color:var(--muted);}
+.reserve-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 24px;margin-bottom:12px;}
+.reserve-detail {margin-top:10px;}
+.reserve-detail summary {cursor:pointer;color:var(--muted);font-size:.9rem;padding:5px 0;}
+.reserve-detail .table-scroll {max-height:302px;}
+@media (max-width:710px) {.reserve-grid {grid-template-columns:minmax(0,1fr);}}
 .chart svg {display:block;width:100%;height:auto;max-height:276px;}
 .chart-grid {stroke:var(--border);}
 .chart-caption {fill:var(--muted);font-size:13px;}

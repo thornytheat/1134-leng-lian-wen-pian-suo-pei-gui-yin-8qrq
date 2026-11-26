@@ -29,6 +29,28 @@
         </form>
       </header>
       <dl class="kpis" id="metrics" aria-label="本批指标"></dl>
+      <section class="panel reserve" aria-labelledby="reserve-heading">
+        <div class="panel-heading"><h2 id="reserve-heading">承运商赔付准备金试算</h2><p id="reserve-summary"></p></div>
+        <ul id="reserve-check" class="reserve-check" aria-label="准备金核对"></ul>
+        <div class="reserve-grid">
+          <div>
+            <h3>承运商专项</h3>
+            <div id="reserve-carriers" class="table-scroll" tabindex="0" role="region" aria-label="承运商专项"></div>
+          </div>
+          <div>
+            <h3>共担池</h3>
+            <div id="reserve-pool" class="table-scroll" tabindex="0" role="region" aria-label="共担池"></div>
+          </div>
+        </div>
+        <details class="reserve-detail" open>
+          <summary>逐票准备金</summary>
+          <div id="reserve-lines" class="table-scroll" tabindex="0" role="region" aria-label="逐票准备金"></div>
+        </details>
+        <details class="reserve-detail">
+          <summary id="reserve-adjust-summary">本期重算替换与冲回</summary>
+          <div id="reserve-adjust" class="table-scroll" tabindex="0" role="region" aria-label="本期重算调整"></div>
+        </details>
+      </section>
       <div class="board">
         <section class="panel signal" aria-labelledby="chart-heading">
           <div class="panel-heading"><h2 id="chart-heading">温偏证据带</h2><p>责任评分</p></div>

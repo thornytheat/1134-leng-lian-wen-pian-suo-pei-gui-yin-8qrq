@@ -82,6 +82,65 @@ function renderMetrics(metrics) {
     byId('metrics').replaceChildren(...items);
 }
 
+const cents = (value) => `${formatter.format(value / 100)} 元`;
+
+function yuanRows(records, fields) {
+    return records.map((record) => {
+        const row = {...record};
+        fields.forEach((field) => {
+            if (row[field] !== undefined && row[field] !== null) row[field] = row[field] / 100;
+        });
+        return row;
+    });
+}
+
+const MONEY = ['期望（分）', '尾部（分）', '应计（分）'];
+const YUAN_COLUMNS = {'承运商': '承运商', '票数': '票数', '期望（分）': '期望（元）', '尾部（分）': '尾部（元）', '应计（分）': '应计（元）'};
+const POOL_COLUMNS = {'票数': '票数', '期望（分）': '期望（元）', '尾部（分）': '尾部（元）', '应计（分）': '应计（元）'};
+const LINE_COLUMNS = {
+    '运单': '运单', '归属': '归属', '申报（分）': '申报（元）', '概率': '概率', '概率依据': '概率依据',
+    '期望（分）': '期望（元）', '尾部（分）': '尾部（元）', '应计（分）': '应计（元）',
+    '依据': '进入依据', '凭证指纹': '凭证指纹'
+};
+const ADJUST_COLUMNS = {
+    '运单': '运单', '类型': '类型', '上版（分）': '上版（元）', '本期（分）': '本期（元）',
+    '差额（分）': '差额（元）', '本期指纹': '本期凭证'
+};
+
+function renderReserve(stage) {
+    const reserve = stage?.赔付准备金;
+    const panel = document.querySelector('.reserve');
+    if (!panel) return;
+    if (!reserve) {
+        panel.hidden = true;
+        return;
+    }
+    panel.hidden = false;
+    byId('reserve-summary').textContent = `${reserve.期间} · 应计 ${cents(reserve.合计['本期应计总额（分）'])}`;
+    const check = reserve.核对;
+    const adjustment = reserve.重算调整;
+    const items = [
+        ['专项 + 共担 = 本期应计', check['等于本期应计总额'] ? '已对平' : '未对平'],
+        ['逐票合计', cents(check['逐票应计合计（分）'])],
+        ['不超申报', check['全部应计不超过申报'] ? '是' : '否'],
+        ['本期重算', adjustment ? `${adjustment.调整笔数} 笔 · ${cents(adjustment['重算差额（分）'])}` : '—'],
+        ['重复登记', reserve.重复登记?.['账本未变'] ? '不重复占用' : '需复核'],
+    ];
+    byId('reserve-check').replaceChildren(...items.map(([label, value]) => {
+        const entry = named('li');
+        entry.append(named('span', label), named('strong', value));
+        return entry;
+    }));
+    renderTable(byId('reserve-carriers'), yuanRows(reserve.承运商专项, MONEY), YUAN_COLUMNS, null);
+    renderTable(byId('reserve-pool'), yuanRows([reserve.共担池], MONEY), POOL_COLUMNS, null);
+    renderTable(byId('reserve-lines'), yuanRows(reserve.逐票, ['申报（分）', ...MONEY]), LINE_COLUMNS, null);
+    const rows = yuanRows(adjustment?.调整明细 ?? [], ['上版（分）', '本期（分）', '差额（分）']);
+    byId('reserve-adjust-summary').textContent = adjustment
+        ? `本期重算替换与冲回：${adjustment.调整笔数} 笔，差额 ${cents(adjustment['重算差额（分）'])}`
+        : '本期重算替换与冲回';
+    renderTable(byId('reserve-adjust'), rows, ADJUST_COLUMNS, null);
+}
+
 function renderRows() {
     const query = byId('row-filter').value.toLocaleLowerCase().trim();
     const visible = active.rows.filter((record) => Object.values(record).some((entry) => text(entry).toLocaleLowerCase().includes(query)) || !query);
@@ -133,6 +192,7 @@ function render(snapshot) {
     byId('run-id').textContent = snapshot.run_id;
     byId('export').disabled = false;
     renderMetrics(snapshot.metrics);
+    renderReserve(snapshot.stages[snapshot.stages.length - 1]);
     renderRows();
     renderEvidence();
     const chart = byId('chart');

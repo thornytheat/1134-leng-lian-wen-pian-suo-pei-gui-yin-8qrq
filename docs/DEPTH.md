@@ -12,6 +12,7 @@ AI/ML / 传统ML
 | M4 责任分类 | 责任分类 | 共享方差朴素贝叶斯与 Platt 调整 | `src/coldroute/liability_model/contracts.py` `src/coldroute/liability_model/engine.py` `src/coldroute/liability_model/service.py` | `tests/test_liability_model.py` |
 | M5 索赔排队 | 索赔排队 | 临期优先、15 分钟粒度控制 | `src/coldroute/claim_triage/contracts.py` `src/coldroute/claim_triage/engine.py` `src/coldroute/claim_triage/service.py` | `tests/test_claim_triage.py` |
 | M6 证据送审 | 证据送审 | 按运单逐笔守恒与凭证指纹 | `src/coldroute/carrier_dossier/contracts.py` `src/coldroute/carrier_dossier/engine.py` `src/coldroute/carrier_dossier/service.py` | `tests/test_carrier_dossier.py` |
+| M6+ 赔付准备金 | 承运商专项与共担池 | 期望加评分波动尾部，期间账本替换与冲回 | `src/coldroute/carrier_dossier/reserve.py` | `tests/test_reserve.py` `tests/test_trip_cycle.py` |
 
 ## 边界与证据
 
@@ -26,3 +27,7 @@ AI/ML / 传统ML
 | TRAP-43 | 留出集全负类 | 产生错误的业务记录或评分 | 保留空召回并对比 Brier | `src/coldroute/liability_model/engine.py` | `tests/test_liability_model.py::test_all_negative_recall_is_not_zero_or_falsely_perfect` |
 | TRAP-19 | 临期且待补证 | 产生错误的业务记录或评分 | 先防止申诉失效 | `src/coldroute/claim_triage/engine.py` | `tests/test_claim_triage.py::test_expiring_claim_precedes_missing_evidence_independent_of_order` |
 | TRAP-54 | 证据版本改变 | 产生错误的业务记录或评分 | 拒绝以旧指纹复用证据 | `src/coldroute/carrier_dossier/engine.py` | `tests/test_carrier_dossier.py::test_renumbering_policy_rekeys_evidence` |
+| TRAP-61 | 专项与共担池分别计提 | 分桶合计与本期应计不符 | 逐票整数分摊，两桶相加等于总额 | `src/coldroute/carrier_dossier/reserve.py` | `tests/test_reserve.py::test_special_and_pool_reconcile_to_period_total` |
+| TRAP-62 | 尾部缓冲超过未覆盖余额 | 准备金多占承运商额度 | 单票缓冲以申报余额封顶 | `src/coldroute/carrier_dossier/reserve.py` | `tests/test_reserve.py::test_tail_is_capped_by_uncovered_claim_amount` |
+| TRAP-63 | 同一期重复登记 | 换证据时重复占用额度 | 以期间加运单为键只替换不追加 | `src/coldroute/carrier_dossier/reserve.py` | `tests/test_reserve.py::test_replaying_same_ledger_never_double_books` |
+| TRAP-64 | 旧计提运单退出本期 | 旧结论继续占用额度 | 整笔冲回并计入调整差额 | `src/coldroute/carrier_dossier/reserve.py` | `tests/test_reserve.py::test_new_evidence_replaces_old_accrual_and_reverses_missing_waybills` |

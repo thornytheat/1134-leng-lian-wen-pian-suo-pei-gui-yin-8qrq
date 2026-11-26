@@ -135,3 +135,33 @@ def error_statistics(values):
         "召回率": recovered / expected if expected else None,
         "Brier": fsum((p - outcome) ** 2 for p, outcome in accepted) / len(accepted),
     }
+
+
+def calibration_gap(values, bins=5):
+    """留出校准期评分波动的方差：Brier 分解中的可靠性项。
+
+    按概率等宽分箱，比较箱内平均概率与平均结局；平方加权的分箱偏差即模型
+    自身概率误差的方差，用于准备金尾部。样本为空或单箱时返回 0。
+    """
+    accepted = [(p, outcome) for p, outcome in values if p is not None]
+    if len(accepted) < 2:
+        return 0.0
+    grouped = [[] for _ in range(bins)]
+    for p, outcome in accepted:
+        grouped[min(bins - 1, max(0, int(p * bins)))].append((p, outcome))
+    total = len(accepted)
+    return max(
+        0.0,
+        fsum(
+            len(bucket)
+            / total
+            * (
+                fsum(p for p, _ in bucket) / len(bucket)
+                - sum(outcome for _, outcome in bucket) / len(bucket)
+            )
+            ** 2
+            for bucket in grouped
+            if bucket
+        ),
+    )
+

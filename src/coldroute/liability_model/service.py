@@ -1,7 +1,7 @@
 from csv import DictReader
 from datetime import date
 from .contracts import ClosedClaim
-from .engine import error_statistics, fit, predict
+from .engine import calibration_gap, error_statistics, fit, predict
 
 
 def read(path):
@@ -27,13 +27,19 @@ def score(model, trips):
     }
 
 
-def evidence(model, estimates, history, split, cutoff):
-    calibrated = [
+def holdout(model, history, split, cutoff):
+    """留出校准期样本的（概率，结局）对，供诊断与准备金波动计提使用。"""
+    return [
         (predict(model, row.vector).probability, row.upheld)
         for row in history
         if row.evidence_on >= split and row.decided_on <= cutoff
     ]
+
+
+def evidence(model, estimates, history, split, cutoff):
+    calibrated = holdout(model, history, split, cutoff)
     counts = error_statistics(calibrated)
+    counts["评分波动缺口"] = calibration_gap(calibrated)
     return {
         "title": "责任分类",
         "summary": f"参考 {model.reference_count} 票，校准 {model.adjustment_count} 票",
